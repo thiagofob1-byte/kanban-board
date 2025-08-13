@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanban Board - Organizador de Tarefas</title>
+    <meta name="description" content="Ferramenta interativa para organizar e acompanhar atividades de trabalho no estilo Kanban">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1 class="header-title">
+                <span class="header-icon">📋</span>
+                Kanban Board
+            </h1>
+            <div class="header-actions">
+                <button class="btn btn-primary" id="addTaskBtn">
+                    <span class="btn-icon">➕</span>
+                    Nova Tarefa
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Filters Section -->
+    <section class="filters-section">
+        <div class="container">
+            <div class="filters-container">
+                <!-- Search Filter -->
+                <div class="filter-group">
+                    <label for="searchInput" class="filter-label">Buscar:</label>
+                    <input type="text" id="searchInput" class="filter-input" placeholder="Digite para buscar tarefas...">
+                </div>
+
+                <!-- Priority Filter -->
+                <div class="filter-group">
+                    <label for="priorityFilter" class="filter-label">Prioridade:</label>
+                    <select id="priorityFilter" class="filter-select">
+                        <option value="all">Todas</option>
+                        <option value="Alta">Alta</option>
+                        <option value="Média">Média</option>
+                        <option value="Baixa">Baixa</option>
+                    </select>
+                </div>
+
+                <!-- Due Date Filter -->
+                <div class="filter-group">
+                    <label for="dueDateFilter" class="filter-label">Prazo:</label>
+                    <select id="dueDateFilter" class="filter-select">
+                        <option value="all">Todos</option>
+                        <option value="overdue">Vencidas</option>
+                        <option value="today">Hoje</option>
+                        <option value="week">Esta semana</option>
+                    </select>
+                </div>
+
+                <!-- Clear Filters -->
+                <button class="btn btn-secondary" id="clearFiltersBtn">
+                    <span class="btn-icon">🔄</span>
+                    Limpar Filtros
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Kanban Board -->
+    <main class="main-content">
+        <div class="container">
+            <div class="kanban-board" id="kanbanBoard">
+                <!-- Column: A Fazer -->
+                <div class="kanban-column" data-status="todo">
+                    <div class="column-header">
+                        <h2 class="column-title">
+                            <span class="column-icon">📝</span>
+                            A Fazer
+                        </h2>
+                        <span class="task-count" id="todoCount">0</span>
+                    </div>
+                    <div class="column-content" id="todoColumn">
+                        <!-- Tasks will be dynamically added here -->
+                    </div>
+                </div>
+
+                <!-- Column: Em Andamento -->
+                <div class="kanban-column" data-status="doing">
+                    <div class="column-header">
+                        <h2 class="column-title">
+                            <span class="column-icon">⚡</span>
+                            Em Andamento
+                        </h2>
+                        <span class="task-count" id="doingCount">0</span>
+                    </div>
+                    <div class="column-content" id="doingColumn">
+                        <!-- Tasks will be dynamically added here -->
+                    </div>
+                </div>
+
+                <!-- Column: Aguardando Resposta -->
+                <div class="kanban-column" data-status="waiting">
+                    <div class="column-header">
+                        <h2 class="column-title">
+                            <span class="column-icon">⏳</span>
+                            Aguardando Resposta
+                        </h2>
+                        <span class="task-count" id="waitingCount">0</span>
+                    </div>
+                    <div class="column-content" id="waitingColumn">
+                        <!-- Tasks will be dynamically added here -->
+                    </div>
+                </div>
+
+                <!-- Column: Concluído -->
+                <div class="kanban-column" data-status="done">
+                    <div class="column-header">
+                        <h2 class="column-title">
+                            <span class="column-icon">✅</span>
+                            Concluído
+                        </h2>
+                        <span class="task-count" id="doneCount">0</span>
+                    </div>
+                    <div class="column-content" id="doneColumn">
+                        <!-- Tasks will be dynamically added here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Task Modal -->
+    <div class="modal-overlay" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Nova Tarefa</h3>
+                <button class="modal-close" id="closeModalBtn">&times;</button>
+            </div>
+            
+            <form class="modal-body" id="taskForm">
+                <!-- Task Title -->
+                <div class="form-group">
+                    <label for="taskTitle" class="form-label">Título da Tarefa *</label>
+                    <input type="text" id="taskTitle" class="form-input" required maxlength="100" placeholder="Digite o título da tarefa">
+                </div>
+
+                <!-- Task Description -->
+                <div class="form-group">
+                    <label for="taskDescription" class="form-label">Descrição</label>
+                    <textarea id="taskDescription" class="form-textarea" rows="4" maxlength="500" placeholder="Descreva os detalhes da tarefa (opcional)"></textarea>
+                </div>
+
+                <!-- Task Priority -->
+                <div class="form-group">
+                    <label for="taskPriority" class="form-label">Prioridade *</label>
+                    <select id="taskPriority" class="form-select" required>
+                        <option value="">Selecione a prioridade</option>
+                        <option value="Alta">Alta</option>
+                        <option value="Média">Média</option>
+                        <option value="Baixa">Baixa</option>
+                    </select>
+                </div>
+
+                <!-- Task Due Date -->
+                <div class="form-group">
+                    <label for="taskDueDate" class="form-label">Prazo</label>
+                    <input type="date" id="taskDueDate" class="form-input">
+                </div>
+
+                <!-- Task Status (for editing) -->
+                <div class="form-group" id="statusGroup" style="display: none;">
+                    <label for="taskStatus" class="form-label">Status</label>
+                    <select id="taskStatus" class="form-select">
+                        <option value="todo">A Fazer</option>
+                        <option value="doing">Em Andamento</option>
+                        <option value="waiting">Aguardando Resposta</option>
+                        <option value="done">Concluído</option>
+                    </select>
+                </div>
+            </form>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelBtn">Cancelar</button>
+                <button type="submit" class="btn btn-primary" id="saveTaskBtn" form="taskForm">
+                    <span class="btn-icon">💾</span>
+                    Salvar Tarefa
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div class="loading-indicator" id="loadingIndicator">
+        <div class="loading-spinner"></div>
+        <p>Carregando...</p>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer">
+        <!-- Toast messages will be dynamically added here -->
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/storage.js"></script>
+    <script src="js/kanban.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
+
